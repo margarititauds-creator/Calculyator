@@ -54,3 +54,15 @@ h1 em,.consultation-copy h2 em{font-style:normal}
 
 /* Clear offer and direct conversation, 2026-12-04. */
 .intro h1{font-size:clamp(38px,4.7vw,68px);line-height:1.13;letter-spacing:-2px;overflow-wrap:normal}.direct-contact{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:28px 32px;margin:32px 0;background:#e8ded0;border-left:5px solid #b94720;color:#132d43}.direct-contact strong{font-size:24px;line-height:1.3}.direct-contact p{font-size:17px;margin:10px 0 0}.direct-contact a{overflow-wrap:anywhere}.direct-contact .button{flex-shrink:0;background:#b94720;color:#fff;white-space:normal;text-align:center}.hero-copy .direct-contact{display:block;padding:22px;margin-top:24px}.hero-copy .direct-contact strong{font-size:21px}.hero-copy .direct-contact .button{margin-top:16px}.field-hint,.unit-note,.step-description{font-size:15px;line-height:1.5}.hero-facts,.mode-card small{display:none}.methodology-body{max-width:740px}.methodology-body p{font-size:17px;line-height:1.65}@media(max-width:800px){.direct-contact{flex-direction:column;align-items:stretch;padding:24px}.intro h1{font-size:clamp(36px,7vw,56px);letter-spacing:-1px}}
+
+/* Mobile: figures, actions, direct contact. */
+@media(max-width:600px){
+.journey,.mode-card>span:not(.mode-title),.hero-copy .direct-contact p,.consultation-portrait figcaption,.consultation-context,.meeting-agenda{display:none}
+.intro{padding-bottom:24px}.hero-copy .direct-contact{margin-top:20px;padding:18px}.direct-contact{margin:20px 0;padding:20px}.direct-contact strong{font-size:21px}
+.field-hint{font-size:14px}.extra-context .field-hint,.unit-note{display:none}
+.results-heading>div>p:last-child,.result-baseline .growth,.scenario small,.scenario details,.plan-deck,.plan-caveat,.lever small{display:none}
+.scenario-grid{gap:10px}.scenario{padding:18px}.scenario h3{margin:0}.scenario-amount{margin:10px 0;font-size:36px}.scenario p{margin:6px 0}
+.goal-heading{padding:26px 24px}.goal-heading h3{margin:18px 0}.plan-math{padding:20px 24px}.lever{padding:12px 0}.lever strong{font-size:44px}.equations p{margin:14px 0}.plan-work{padding:22px}.work-heading{margin-bottom:8px}.goal-steps article{padding:18px 0}.goal-steps h4{font-size:24px}.goal-steps p{font-size:16px;line-height:1.5}.review-line{font-size:14px}
+.consultation-copy{padding:26px}.consultation-copy h2{margin:12px 0;font-size:36px}.consultation-copy .consultation-lead{font-size:21px}.consultation-copy #consultation-context{display:none}.consultation-copy .consultation-note{font-size:14px}
+.result-actions .button.primary{display:none}.plan-cta{background:#b94720;color:white}
+}

@@ -45,7 +45,7 @@ export function mountCalculator({document=globalThis.document,fetcher=globalThis
  function renderFields(){
   $('current-fields').innerHTML=modeFields[mode].current.map(field).join('');$('goal-fields').innerHTML=modeFields[mode].goals.map(field).join('');
   $('current-title').textContent=mode==='plan'?'Ваш первый план':'Показатели за выбранный период';
-  $('current-description').textContent=mode==='plan'?'Если продаж ещё не было, укажите плановые показатели. Калькулятор оценит возможную выручку, но не будет считать её потерянной.':mode==='simple'?'Укажите количество покупок, выручку и максимальную нагрузку. Первые и повторные покупки можно считать вместе.':'Введите количество обращений и покупок. Долю обращений, завершившихся первой покупкой, рассчитаем автоматически.';
+  $('current-description').textContent=mode==='plan'?'Если продаж ещё не было, укажите плановые показатели. Калькулятор оценит возможную выручку, но не будет считать её потерянной.':mode==='simple'?'Все цифры — за выбранный период.':'Введите количество обращений и покупок. Долю обращений, завершившихся первой покупкой, рассчитаем автоматически.';
   $('goals-title').textContent=mode==='plan'?'Что проверить перед запуском?':'Какой результат хотите проверить?';
   $('goals-description').textContent=mode==='plan'?'Покажем три сценария выполнения плана и предложим, как проверить спрос, затраты и возможность выполнить заказы.':'Вы сами задаёте цели для проверки. Любой из показателей можно оставить на текущем уровне.';
   $('keep-ticket').hidden=mode==='plan';$('data-source').disabled=mode==='plan';$('data-source').value=mode==='plan'?'estimate':'';
@@ -59,7 +59,7 @@ export function mountCalculator({document=globalThis.document,fetcher=globalThis
   $('previous-step').hidden=step===1;$('next-step').hidden=step===3;$('calculate-button').hidden=step!==3;$('step-count').textContent=`Шаг ${step} из 3`;
   updateSendChoice();
   $('next-step').textContent=step===1?'К показателям':'К целям и результату';
-  if(step===3&&mode==='simple'){const v=values();if(v.purchases>0)$('goals-description').textContent=`Текущий средний чек — ${money(v.revenue/v.purchases)} Задайте свои цели или оставьте текущий чек. Сценарий не оценивает, насколько легко достичь этих целей.`;}
+  if(step===3&&mode==='simple'){const v=values();if(v.purchases>0)$('goals-description').textContent=`Текущий средний чек — ${money(v.revenue/v.purchases)} Можно оставить его без изменений.`;}
  }
  function validateCurrent(){
   const d=data(),errors=validateNumbers(d,modeFields[mode].current);
