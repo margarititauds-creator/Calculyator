@@ -104,3 +104,16 @@ test('all niches, modes and monetary goals select their own plan and consultatio
  console.log('Проверено сочетаний ниши, режима и цели:',count);
 });
 
+test('economic check follows the niche without adding raw links to the copied report',async()=>{
+ const words={beauty:/материалы, оплату мастера/,ecommerce:/доставку, возвраты/,marketing:/рекламный бюджет клиента отдельно/};
+ for(const [industry,pattern] of Object.entries(words)){
+  const ui=await setup();await complete(ui);ui.set('industry',industry);ui.fire('calculator-form','submit');await tick();
+  const report=ui.app.state.report;
+  assert.match(goalPlan(report,0).economics,pattern);
+  assert.match(ui.$('goal-plan').textContent,/Проверить экономику до рекламы/);
+  assert.match(reportText(report),/налоги по вашему режиму/);
+  assert.doesNotMatch(reportText(report),/https?:\/\/(?!t\.me\/)/);
+ }
+});
+
+
