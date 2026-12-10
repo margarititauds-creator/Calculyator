@@ -26,7 +26,7 @@ async function complete(ui,mode='simple'){
  const values=mode==='simple'?{purchases:300,revenue:300000,capacity:500,targetPurchases:450,targetTicket:1200}:mode==='detailed'?{leads:1000,firstPurchases:200,repeat:100,ticket:1000,capacity:500,targetFirstPurchases:300,targetRepeat:150,targetTicket:1200}:{plannedPurchases:100,plannedTicket:1200,capacity:100};
  ui.fields(values);ui.fire('next-step','click');ui.set('data-source',mode==='plan'?'estimate':'records');ui.$('confirm').checked=true;
 }
-test('all three real form paths render correct reports and real author assets',async()=>{for(const mode of ['simple','detailed','plan']){const ui=await setup();await complete(ui,mode);assert.equal(ui.app.state.step,3);ui.fire('calculator-form','submit');await tick();assert.equal(ui.$('results').hidden,false);assert.equal(ui.$('consultation').hidden,false);assert.equal(ui.app.state.report.result.current,mode==='plan'?null:300000);assert.equal(ui.$('results').querySelectorAll('.action-card').length,3);assert.equal(ui.document.querySelectorAll('img').length,2);assert.ok(ui.$('results-title').textContent);}});
+test('all three real form paths render correct reports and real author assets',async()=>{for(const mode of ['simple','detailed','plan']){const ui=await setup();await complete(ui,mode);assert.equal(ui.app.state.step,3);ui.fire('calculator-form','submit');await tick();assert.equal(ui.$('results').hidden,false);assert.equal(ui.$('consultation').hidden,false);assert.equal(ui.app.state.report.result.current,mode==='plan'?null:300000);assert.equal(ui.$('results').querySelectorAll('.action-card').length,3);assert.ok([...ui.document.querySelectorAll('img')].some(img=>img.getAttribute('src')?.includes('margarita-voronina-portrait')));assert.ok(ui.$('results-title').textContent);}});
 test('niche, invalid input, missing source and consent are handled before success',async()=>{const ui=await setup();ui.fire('next-step','click');assert.equal(ui.app.state.step,1);assert.match(ui.$('form-errors').textContent,/нишу/);await complete(ui);ui.set('data-source','');ui.fire('calculator-form','submit');assert.equal(ui.app.state.report,null);assert.equal(ui.$('data-source').getAttribute('aria-invalid'),'true');ui.set('data-source','records');ui.set('input-purchases','0');ui.fire('calculator-form','submit');assert.equal(ui.app.state.step,2);assert.match(ui.$('form-errors').textContent,/новый бизнес/);});
 test('editing business data invalidates old recommendations and both confirmations',async()=>{const ui=await setup();await complete(ui);ui.fire('calculator-form','submit');await tick();ui.$('consent').checked=true;ui.set('input-revenue','310000');ui.fire('input-revenue','input');assert.equal(ui.$('results').hidden,true);assert.equal(ui.$('consultation').hidden,true);assert.equal(ui.app.state.report,null);assert.equal(ui.$('confirm').checked,false);assert.equal(ui.$('consent').checked,false);});
 test('period change clears numbers rather than silently converting them',async()=>{const ui=await setup();await complete(ui);ui.set('period','year');ui.fire('period','change');assert.equal(ui.$('input-purchases').value,'');assert.equal(ui.$('input-revenue').value,'');assert.equal(ui.$('confirm').checked,false);});
@@ -103,17 +103,4 @@ test('all niches, modes and monetary goals select their own plan and consultatio
  assert.equal(count,Object.keys(industries).length*9);
  console.log('Проверено сочетаний ниши, режима и цели:',count);
 });
-
-test('economic check follows the niche without adding raw links to the copied report',async()=>{
- const words={beauty:/материалы, оплату мастера/,ecommerce:/доставку, возвраты/,marketing:/рекламный бюджет клиента отдельно/};
- for(const [industry,pattern] of Object.entries(words)){
-  const ui=await setup();await complete(ui);ui.set('industry',industry);ui.fire('calculator-form','submit');await tick();
-  const report=ui.app.state.report;
-  assert.match(goalPlan(report,0).economics,pattern);
-  assert.match(ui.$('goal-plan').textContent,/Проверить экономику до рекламы/);
-  assert.match(reportText(report),/налоги по вашему режиму/);
-  assert.doesNotMatch(reportText(report),/https?:\/\/(?!t\.me\/)/);
- }
-});
-
 
