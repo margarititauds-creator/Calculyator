@@ -1,6 +1,6 @@
 import {reportTheme} from './report-theme.js';
 import {industries,periods,modes,modeFields,definitions,calculateModel} from './core.js';
-import {buildRecommendations,sources} from './recommendations.js';
+import {buildRecommendations} from './recommendations.js';
 import {escapeHTML as e,money,number,purchaseCount} from './utils.js';
 import {goalNames, goalMarkup, goalText, goalPlan} from './goal-plan.js';
 import {BRAND} from './config.js';
@@ -34,13 +34,14 @@ export function reportText(report){
  return [`Расчёт выручки · ${BRAND.name}`,`${industries[d.industry]} · ${periods[d.period]} · ${modes[d.mode]}`,
  r.current===null?'План нового бизнеса: текущая выручка и потери не оцениваются.':`Текущая выручка: ${money(r.current)}; покупки: ${number(r.purchases)}; средний чек: ${money(r.ticket)}.`,
  ...r.scenarios.map(s=>`${s.factor*100}% ${d.mode==='plan'?'плана':'пути к цели'}: ${money(s.revenue)}${s.delta===null?'':`; прирост ${money(s.delta)}`}; ${purchaseCount(s.purchases)} по ${money(s.ticket)}${s.capped?'; ограничено мощностью':''}.`),
- '',goalText(report),'',a.headline,a.summary,...a.notes,'',
- ...a.cards.flatMap((c,i)=>[`${i+1}. ${c.title}`,`Почему сейчас: ${c.reason}`,`Действие: ${c.action}`,`Причина: ${c.why}`,`Проверка: ${c.metric}`,`Первая контрольная точка: ${c.review}`,`Основа: ${c.sources.map(id=>sources[id].url).join(' ')}`,'']),
+ '',goalText(report),'',`Перед рекламой: ${goalPlan(report,report.goalIndex??0).economics}`,'',a.headline,a.summary,...a.notes,'',
+ ...a.cards.flatMap((c,i)=>[`${i+1}. ${c.title}`,`Почему сейчас: ${c.reason}`,`Действие: ${c.action}`,`Причина: ${c.why}`,`Проверка: ${c.metric}`,`Первая контрольная точка: ${c.review}`,'']),
  'Исходные данные:',...[...modeFields[d.mode].current,...modeFields[d.mode].goals].map(k=>`${definitions[k].label.replace(/\?$/,'')}: ${number(d[k])}`),
  `Источник: ${d.dataSource==='estimate'?'оценка':'учёт со слов пользователя'}. Документы не проверялись.`,
  'Сценарии и рекомендации не гарантируют результат. Выручка не равна прибыли. Сроки — проверка действий, не обещание роста.',
  `Обсудить: ${BRAND.contact}`].join('\n').replace(/руб\.\./g,'руб.');
 }
 export function reportDocument(report){return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Расчёт выручки — ${BRAND.name}</title><style>${reportTheme}</style></head><body>${renderReport(report,{controls:false})}<p class="report-contact">${BRAND.name} · ${BRAND.role} · <a href="${goalPlan(report,report.goalIndex??0).link}">Обсудить выбранный план</a></p></body></html>`;}
+
 
 
