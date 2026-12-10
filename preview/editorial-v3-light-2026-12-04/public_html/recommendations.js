@@ -31,7 +31,7 @@ export function buildRecommendations(d,r){
   else{headline=capped?'Возможность роста есть, но часть цели упирается в мощность.':'Есть гипотезы, которые можно проверить.';summary=`При достижении заданных целей модель показывает до ${money(top.delta)} дополнительной выручки за выбранный период. Сначала проверьте выполнимость действия, затраты и реакцию клиентов.`;}
   if(estimated)add({...dataCard,reason:'Вы указали, что исходные показатели оценены примерно.'});
   if(full||capped)add(card(d,'capacity',full?'Текущие покупки уже достигают указанной мощности.':'Хотя сейчас есть свободная мощность, в одном из сценариев её не хватает.'));
-  if(noSales){add(card(d,d.mode==='detailed'&&d.leads>0?'conversion':'launch',d.mode==='detailed'&&d.leads>0?`Обработано ${enquiryCount(d.leads)}, но оплаченных покупок не указано. Причину нужно выяснить по обращениям.`:'Нулевые показатели не позволяет установить причины отсутствия продаж.'));}
+  if(noSales){add(card(d,d.mode==='detailed'&&d.leads>0?'conversion':'launch',d.mode==='detailed'&&d.leads>0?`Обработано ${enquiryCount(d.leads)}, но оплаченных покупок не указано. Причину нужно выяснить по обращениям.`:'Нулевые показатели не позволяют установить причины отсутствия продаж.'));}
   else if(noGrowth&&!full)add({...goalsCard,reason:'При выбранных целях итоговый прирост равен нулю.'});
   if(Object.hasOwn(focusNames,d.focus)&&(!full||['ticket','capacity'].includes(d.focus)))add(card(d,d.focus,`Вы выбрали тему для разбора: ${focusNames[d.focus]}. Это основание для проверки, а не подтверждённая причина проблемы.`));
   if(!noSales&&!noGrowth){
@@ -58,3 +58,4 @@ export function buildRecommendations(d,r){
  const selected=cards.slice(0,3);
  return {headline,summary,signals,notes,cards:selected,consultation:`Первый шаг вашего плана — «${selected[0].title}». На диагностике проверим исходные данные, возможные причины и доступные ресурсы, затем выберем действие для проверки.`};
 }
+
