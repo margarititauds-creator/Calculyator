@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createReport} from './public_html/report.js';
 import {goalPlan} from './public_html/goal-plan.js';
+import {industries} from './public_html/niches.js';
+import {money} from './public_html/utils.js';
 
 test('every selected scenario explains all positive growth contributions, including the first goal',()=>{
  const cases=[
@@ -18,4 +20,49 @@ test('every selected scenario explains all positive growth contributions, includ
    assert.equal(keys.length,new Set(keys).size);
   }
  }
+});
+
+test('all 23 niches have different, usable actions at each of three goals',()=>{
+ const firstSteps=new Set();let checked=0;
+ const examples={
+  simple:{purchases:200,revenue:400000,capacity:260,targetPurchases:220,targetTicket:2100},
+  detailed:{leads:1000,firstPurchases:200,repeat:100,ticket:2000,capacity:500,targetFirstPurchases:260,targetRepeat:130,targetTicket:2100},
+  plan:{plannedPurchases:100,plannedTicket:2000,capacity:120}
+ };
+ for(const industry of Object.keys(industries))for(const [mode,values] of Object.entries(examples)){
+  const report=createReport({industry,mode,period:'month',dataSource:mode==='plan'?'estimate':'records',focus:'auto',...values});
+  assert.deepEqual(report.errors,{});
+  const plans=[0,1,2].map(index=>goalPlan(report,index));
+  for(const [index,plan] of plans.entries()){
+   const steps=plan.actions.slice(0,2),scenario=report.result.scenarios[index];
+   assert.equal(steps.length,2,`${industry} ${mode} ${index}: two visible steps`);
+   assert.ok(steps.every(s=>s.title&&s.action&&s.metric&&s.review));
+   assert.ok(plan.target.includes(money(scenario.revenue)));
+   assert.ok(steps.every(s=>s.action.length<360),`${industry} ${mode} ${index}: mobile action too long`);
+   if(mode==='simple'){
+    const key=steps[0].title+'|'+steps[0].action;
+    assert.ok(!firstSteps.has(key),`${industry} ${index}: first action repeats another niche or goal`);
+    firstSteps.add(key);
+   }
+   checked++;
+  }
+  for(let i=1;i<3;i++){
+   assert.notEqual(plans[i].actions[0].title+'|'+plans[i].actions[0].action,plans[i-1].actions[0].title+'|'+plans[i-1].actions[0].action,`${industry} ${mode}: primary plan repeats`);
+   assert.notEqual(plans[i].actions[1].action,plans[i-1].actions[1].action,`${industry} ${mode}: supporting action repeats`);
+  }
+ }
+ assert.equal(checked,Object.keys(industries).length*9);
+});
+
+test('ticket-only, return-only and capacity-limited answers change the advice',()=>{
+ const ticket=createReport({industry:'beauty',mode:'simple',period:'month',dataSource:'records',focus:'auto',purchases:200,revenue:400000,capacity:260,targetPurchases:200,targetTicket:2100});
+ for(let i=0;i<3;i++){
+  const first=goalPlan(ticket,i).actions[0];
+  assert.match(first.action,/дополнени|состав|цен|чек/);
+  assert.doesNotMatch(first.action,/свободное время|свободные окна/);
+ }
+ const returns=createReport({industry:'beauty',mode:'detailed',period:'month',dataSource:'records',focus:'repeat',leads:1000,firstPurchases:200,repeat:100,ticket:2000,capacity:500,targetFirstPurchases:200,targetRepeat:130,targetTicket:2000});
+ for(let i=0;i<3;i++)assert.equal(goalPlan(returns,i).actions[0].key,'repeat');
+ const capped=createReport({industry:'beauty',mode:'simple',period:'month',dataSource:'records',focus:'auto',purchases:200,revenue:400000,capacity:210,targetPurchases:240,targetTicket:2100});
+ for(let i=0;i<3;i++)if(capped.result.scenarios[i].capped)assert.equal(goalPlan(capped,i).actions[0].key,'capacity');
 });
