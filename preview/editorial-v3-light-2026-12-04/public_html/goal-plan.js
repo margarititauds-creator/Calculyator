@@ -17,6 +17,54 @@ const scopes = [
   'Проведите пилот на одной группе клиентов. Сравните результат с похожим периодом и перенесите удачный приём на вторую группу.',
   'Сначала проверьте изменение на одной группе. Перед расширением рассчитайте нагрузку, расходы и назначьте ответственного за каждый этап.'
 ];
+const costDrivers = {
+  education:'часы преподавателя, проверку работ и стоимость учебных материалов',
+  children:'работу педагога, материалы и фактическую загрузку группы',
+  beauty:'материалы, оплату мастера, длительность визита и отмены',
+  health:'время специалиста, расходные материалы и обязательные условия оказания помощи',
+  psychology:'время специалиста и организационные расходы на консультацию',
+  fitness:'время тренера, аренду и реальную загрузку занятий',
+  auto:'материалы, часы мастера, аренду поста и переделки',
+  repair:'выезд, материалы, часы исполнителя и гарантийные работы',
+  cleaning:'дорогу, оплату бригады, расходные материалы и повторные выезды',
+  pets:'время специалиста, расходные материалы и условия безопасной помощи',
+  creative:'подготовку, съёмку, монтаж, правки и оплату команды',
+  events:'аренду, подрядчиков, подготовку и отмены',
+  services:'время исполнителя, материалы и повторные обращения по качеству',
+  marketing:'часы команды, подрядчиков и рекламный бюджет клиента отдельно',
+  it:'часы разработки, тестирование, поддержку и подрядчиков',
+  legal:'часы специалиста, проверку документов и сопровождение',
+  consulting:'часы эксперта, подготовку и работу команды',
+  retail:'закупку товара, хранение, возвраты и комиссию площадки',
+  ecommerce:'закупку, доставку, возвраты и комиссии маркетплейса',
+  food:'продукты, упаковку, доставку, списания и комиссии агрегатора',
+  hospitality:'уборку, комиссии площадок, простой и длительность проживания',
+  tourism:'подрядчиков, транспорт, сезонность и возможные отмены',
+  other:'прямые расходы на выполнение заказа, комиссии и возвраты'
+};
+const actionTitles = {
+  education:{conversion:'Показать путь к первой оплате курса',ticket:'Проверить формат с обратной связью'},
+  children:{conversion:'Упростить запись родителя',ticket:'Проверить состав абонемента'},
+  health:{conversion:'Сделать запись и стоимость понятными',ticket:'Сверить смету помощи'},
+  psychology:{conversion:'Прояснить формат первой встречи',ticket:'Проверить ценность формата'},
+  fitness:{conversion:'Упростить запись на занятие',ticket:'Сверить состав абонемента'},
+  auto:{conversion:'Сократить путь до записи',ticket:'Сверить смету работ'},
+  repair:{conversion:'Уточнить цену и срок выезда',ticket:'Проверить состав заказа'},
+  cleaning:{conversion:'Упростить расчёт уборки',ticket:'Проверить пакет услуг'},
+  pets:{conversion:'Сделать запись понятной',ticket:'Сверить стоимость помощи'},
+  creative:{conversion:'Показать этапы проекта',ticket:'Уточнить состав пакета'},
+  events:{conversion:'Уточнить заявку и смету',ticket:'Проверить состав мероприятия'},
+  services:{conversion:'Упростить заявку',ticket:'Уточнить состав заказа'},
+  marketing:{conversion:'Разобрать путь от брифа до договора',ticket:'Проверить объём работ и часы'},
+  it:{conversion:'Разобрать путь от заявки до сметы',ticket:'Проверить объём разработки'},
+  legal:{conversion:'Уточнить задачу до сметы',ticket:'Проверить состав сопровождения'},
+  consulting:{conversion:'Прояснить результат диагностики',ticket:'Проверить формат сопровождения'},
+  retail:{conversion:'Упростить выбор и покупку',ticket:'Проверить ассортимент и маржу'},
+  ecommerce:{conversion:'Найти отказы в карточке и оплате',ticket:'Проверить комплект и возвраты'},
+  food:{conversion:'Упростить заказ и выдачу',ticket:'Проверить состав заказа'},
+  hospitality:{conversion:'Упростить бронирование',ticket:'Сверить цену и длительность'},
+  tourism:{conversion:'Прояснить маршрут и условия',ticket:'Проверить состав тура'}
+};
 export function goalPlan(report, index = 0) {
   const {data, result} = report;
   const scenario = result.scenarios[index];
@@ -30,7 +78,7 @@ export function goalPlan(report, index = 0) {
   keys.push(...ranked);
   if (!keys.length) keys.push(data.capacity === result.purchases ? 'capacity' : 'conversion');
   const actions = [...new Set(keys)].map(key => ({
-    key, title: tools[key][0], tool: tools[key][1], instruction: tools[key][2], ...profile[key]
+    key, title: actionTitles[data.industry]?.[key]||tools[key][0], tool: tools[key][1], instruction: tools[key][2], ...profile[key]
   }));
   if(data.industry==='beauty') for(const action of actions){
     if(action.key==='conversion') Object.assign(action,{title:'Заполнить свободные окна',action:'Предложите свободное время тем, кто спрашивал об услуге, но не записался, и согласен на связь.',tool:'План администратора',instruction:'Отмечайте предложение, запись и состоявшийся оплаченный визит отдельно.'});
@@ -44,7 +92,8 @@ export function goalPlan(report, index = 0) {
     : scopes[index];
   const draft = 'Маргарита, добрый день! Хочу записаться на консультацию. Моя ниша — ' + industries[data.industry] +
     '. Выбранная цель — ' + target + ' (' + volume + '). Первый шаг — «' + actions[0].title + '». Когда удобно обсудить?';
-  return {target, volume, scope, actions, question, link: BRAND.contact + '?text=' + encodeURIComponent(draft)};
+  const economics=`Перед платной рекламой посчитайте, что остаётся с оплаченного заказа. Учтите: ${costDrivers[data.industry]||costDrivers.other}; комиссии и налоги по вашему режиму. Сравните остаток с расходами на привлечение клиента. Калькулятор не знает ваши затраты и налоги и не рассчитывает прибыль.`;
+  return {target, volume, scope, actions, economics, question, link: BRAND.contact + '?text=' + encodeURIComponent(draft)};
 }
 function units(n,industry){
   if(industry!=='beauty')return purchaseCount(n);
@@ -56,13 +105,14 @@ export function goalMarkup(report) {
   const when={month:'в месяц',quarter:'за квартал',year:'за год'}[d.period];
   const volumeDelta=s.purchases-r.purchases,ticketDelta=s.ticket-r.ticket;
   return `<div class="plan-spread"><header class="goal-heading ${number(s.revenue).length>8?'long-amount':''}" style="--amount-length:${number(s.revenue).length}"><p class="eyebrow">ВАШ ПЛАН · ${e(industries[d.industry])}</p><h3 aria-label="${e(plan.target)}"><span>${number(s.revenue)}</span> <small>руб. ${when}</small></h3><p class="plan-deck">${isPlan?'От идеи — к первым оплаченным покупкам.':'Рост складывается<br>из конкретных изменений.'}</p><div class="plan-delta">${isPlan?'План нового бизнеса':`+${money(s.delta)} к текущей выручке`}</div><p class="plan-caveat">${isPlan?'План зависит от спроса и вашей мощности.':'Сценарий по вашим данным. Это выручка, не прибыль и не обещание результата.'}</p></header><div class="plan-math"><p class="eyebrow">ЧТО ДОЛЖНО ИЗМЕНИТЬСЯ</p>${!isPlan?`<div class="lever ${number(volumeDelta).length>6?'long-value':''}" style="--value-length:${number(volumeDelta).length+1}"><strong>+${number(volumeDelta)}</strong><span>${e(units(volumeDelta,d.industry).replace(number(volumeDelta)+' ',''))}<small>за тот же период</small></span></div><div class="lever ${number(ticketDelta).length>6?'long-value':''}" style="--value-length:${number(ticketDelta).length+1}"><strong>+${number(ticketDelta)}</strong><span>руб. к чеку<small>в среднем на покупку</small></span></div>`:`<div class="lever ${number(s.purchases).length>6?'long-value':''}" style="--value-length:${number(s.purchases).length+0}"><strong>${number(s.purchases)}</strong><span>покупок<small>по ${money(s.ticket)}</small></span></div>`}<div class="equations">${!isPlan?`<p><span>СЕЙЧАС</span>${e(units(r.purchases,d.industry))} × ${money(r.ticket)}<b>= ${money(r.current)}</b></p>`:''}<p><span>ВЫБРАННЫЙ СЦЕНАРИЙ</span>${e(units(s.purchases,d.industry))} × ${money(s.ticket)}<b>= ${money(s.revenue)}</b></p></div>${s.capped?'<p class="capacity-flag">Цель ограничена указанной мощностью</p>':''}</div></div>
-  <div class="plan-work"><div class="work-heading"><p class="eyebrow">С ЧЕГО НАЧАТЬ ЗАВТРА</p>${s.delta===0||d.capacity===0?`<p>${e(plan.scope)}</p>`:''}</div><div class="goal-steps">${plan.actions.map((action,i)=>`<article><div class="step-marker">${i+1}</div><div><h4>${e(action.title)}</h4><p>${e(action.action)}</p><details><summary>Как проверить результат</summary><p class="action-tool"><strong>${e(action.tool)}.</strong> ${e(action.instruction)}</p><p>${e(action.metric)}</p><p>${e(action.review)}</p></details></div></article>`).join('')}</div><div class="review-line"><strong>Через 7 дней</strong><span>Сверьте первые результаты. Итог — после цикла покупки.</span></div></div>`;
+  <div class="plan-work"><div class="work-heading"><p class="eyebrow">С ЧЕГО НАЧАТЬ ЗАВТРА</p>${s.delta===0||d.capacity===0?`<p>${e(plan.scope)}</p>`:''}</div><div class="goal-steps">${plan.actions.slice(0,2).map((action,i)=>`<article><div class="step-marker">${i+1}</div><div><h4>${e(action.title)}</h4><p>${e(action.action)}</p><details><summary>Как проверить результат</summary><p class="action-tool"><strong>${e(action.tool)}.</strong> ${e(action.instruction)}</p><p>${e(action.metric)}</p><p>${e(action.review)}</p></details></div></article>`).join('')}</div><div class="review-line"><strong>Через 7 дней</strong><span>Сверьте первые результаты. Итог — после цикла покупки.</span></div><details class="economics-check"><summary>Проверить экономику до рекламы</summary><p>${e(plan.economics)}</p></details></div>`;
 }
 export function goalText(report) {
   const plan = goalPlan(report,report.goalIndex);
   return [goalNames[report.goalIndex ?? 0] + ' цель · ' + plan.target,plan.volume,plan.scope,
     ...plan.actions.flatMap(action => [action.title,action.action,action.tool + '. ' + action.instruction,action.metric,action.review])].join('\n');
 }
+
 
 
 
