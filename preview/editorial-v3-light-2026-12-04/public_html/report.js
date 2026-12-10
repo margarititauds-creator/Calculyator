@@ -44,4 +44,3 @@ export function reportText(report){
 export function reportDocument(report){return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Расчёт выручки — ${BRAND.name}</title><style>${reportTheme}</style></head><body>${renderReport(report,{controls:false})}<p class="report-contact">${BRAND.name} · ${BRAND.role} · <a href="${goalPlan(report,report.goalIndex??0).link}">Обсудить выбранный план</a></p></body></html>`;}
 
 
-
