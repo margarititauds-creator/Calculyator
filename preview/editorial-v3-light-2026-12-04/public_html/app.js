@@ -138,6 +138,7 @@ export function mountCalculator({document=globalThis.document,fetcher=globalThis
   let contact;
   if($('send-result').checked){contact=validateContact($('contact-name').value,$('contact-value').value);Object.assign(errors,contact.errors);if(!$('consent').checked)errors.consent='Для передачи расчёта необходимо ваше согласие.';if(!delivery.ready)errors.delivery='Отправка сейчас недоступна. Снимите отметку «Хочу обсудить расчёт с Маргаритой Ворониной», чтобы получить и сохранить отчёт без отправки.';}
   if(Object.keys(errors).length){const currentBad=modeFields[mode].current.some(k=>errors[k]);if(currentBad)showStep(2);showErrors(errors);return;}
+  const selectedGoal=currentReport&&JSON.stringify(currentReport.data)===JSON.stringify(report.data)?currentReport.goalIndex??0:0;
   clearErrors();currentReport=report;currentRequest=null;$('results').innerHTML=renderReport(report);$('results').hidden=false;$('consultation').hidden=false;
   function setGoal(index) {
    report.goalIndex=index;
@@ -154,7 +155,7 @@ export function mountCalculator({document=globalThis.document,fetcher=globalThis
   for(const button of $('results').querySelectorAll('[data-goal]')){
    button.addEventListener('click',()=>{setGoal(Number(button.dataset.goal));$('goal-plan').scrollIntoView?.({behavior:win.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});});
   }
-  setGoal(0);
+  setGoal(selectedGoal);
   $('copy-report').addEventListener('click',copyReport);$('download-report').addEventListener('click',downloadReport);$('print-report').addEventListener('click',()=>win.print?.());$('check-delivery').addEventListener('click',checkDelivery);
   $('edit-calculation').addEventListener('click',()=>{if(busy)return;invalidate();showStep(2);$('calculator').scrollIntoView?.({behavior:'smooth',block:'start'});});
   $('results').focus();$('results').scrollIntoView?.({behavior:win.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
