@@ -58,4 +58,3 @@ export function buildRecommendations(d,r){
  const selected=cards.slice(0,3);
  return {headline,summary,signals,notes,cards:selected,consultation:`Первый шаг вашего плана — «${selected[0].title}». На диагностике проверим исходные данные, возможные причины и доступные ресурсы, затем выберем действие для проверки.`};
 }
-
