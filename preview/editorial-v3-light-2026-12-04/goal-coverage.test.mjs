@@ -152,7 +152,8 @@ test('all niches receive three actionable steps for the selected task at each go
    const d=key==='launch'?{...values,mode:'plan',plannedPurchases:80,plannedTicket:4000}:{...values,focus:key};
    const report=createReport({...d,industry});
    const plans=[0,1,2].map(i=>goalPlan(report,i));
-   assert.equal(new Set(plans.map(p=>p.steps.join(' '))).size,3);
+   const stepsByStage=plans.flatMap(plan=>plan.steps);
+   assert.equal(new Set(stepsByStage).size,9,`${industry} ${key}: step reused across goals`);
    for(const [index,plan] of plans.entries()){
     assert.equal(plan.actions[0].key,key);
     assert.equal(plan.steps.length,3);
