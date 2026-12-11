@@ -53,8 +53,9 @@ export function goalPlan(report, index = 0) {
   const keys = [];
   if (scenario.capped || data.capacity === 0) keys.push('capacity');
   if (data.mode === 'plan' || !result.purchases) keys.push('launch');
-  if (Object.hasOwn(tools,data.focus) && data.focus !== 'launch') keys.push(data.focus);
+  if (Object.hasOwn(tools,data.focus) && data.focus !== 'launch' && !(data.mode === 'plan' && data.focus === 'conversion')) keys.push(data.focus);
   keys.push(...ranked);
+  if (data.mode === 'plan' && keys.length === 1) keys.push('ticket');
   if (!keys.length) keys.push(data.capacity === result.purchases ? 'capacity' : 'conversion');
   const playbook=marketingPlaybook[data.industry]||marketingPlaybook.other;
   const stageAction=entry=>index===2
