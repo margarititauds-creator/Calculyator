@@ -3,6 +3,7 @@ import {industries, periods} from './core.js';
 import {escapeHTML as e, money, purchaseCount, number} from './utils.js';
 import {BRAND} from './config.js';
 import {marketingPlaybook,marketingSteps,capacityMarketing} from './marketing-playbook.js';
+import {implementationSteps} from './marketing-implementation.js';
 
 export const goalNames = ['Минимальная', 'Средняя', 'Максимальная'];
 const levers = ['conversion', 'repeat', 'ticket'];
@@ -156,6 +157,14 @@ const decisionCriteria = {
 };
 const decisionKeys = ['conversion', 'repeat', 'ticket', 'capacity', 'launch'];
 
+const taskLabels = {
+  conversion: 'Привлечь новых клиентов',
+  repeat: 'Вернуть клиентов',
+  ticket: 'Повысить средний чек',
+  capacity: 'Заполнить свободные часы и места',
+  launch: 'Получить первые оплаченные заказы'
+};
+
 export function goalPlan(report, index = 0) {
   const {data, result} = report;
   const scenario = result.scenarios[index];
@@ -219,9 +228,11 @@ export function goalPlan(report, index = 0) {
     : scenario.delta === 0 ? 'Выбранные показатели дают текущую выручку. Уточните цель или проверьте ограничение мощности, затем повторите расчёт.'
     : scopes[index];
   const draft = 'Маргарита, добрый день! Хочу записаться на консультацию. Моя ниша — ' + industries[data.industry] +
-    '. Выбранная цель — ' + target + ' (' + volume + '). Первый шаг — «' + actions[0].title + '». Когда удобно обсудить?';
+    '. Выбранная цель — ' + target + ' (' + volume + '). Задача — «' + taskLabels[lead.key] + '». Когда удобно обсудить?';
   const economics=`Перед платной рекламой посчитайте, что остаётся с оплаченного заказа. Учтите: ${costDrivers[data.industry]||costDrivers.other}; комиссии и налоги по вашему режиму. Сравните остаток с расходами на привлечение клиента. Калькулятор не знает ваши затраты и налоги и не рассчитывает прибыль.`;
-  return {target, volume, scope, actions, economics, question, link: BRAND.contact + '?text=' + encodeURIComponent(draft)};
+  const task = lead.key;
+  const steps = implementationSteps(data.industry, task, index);
+  return {target, volume, scope, actions, taskLabel: taskLabels[task], steps, economics, question, link: BRAND.contact + '?text=' + encodeURIComponent(draft)};
 }
 function units(n,industry){
   if(industry!=='beauty')return purchaseCount(n);
@@ -233,11 +244,11 @@ export function goalMarkup(report) {
   const when={month:'в месяц',quarter:'за квартал',year:'за год'}[d.period];
   const volumeDelta=s.purchases-r.purchases,ticketDelta=s.ticket-r.ticket;
   return `<div class="plan-spread"><header class="goal-heading ${number(s.revenue).length>8?'long-amount':''}" style="--amount-length:${number(s.revenue).length}"><p class="eyebrow">ВАШ ПЛАН · ${e(industries[d.industry])}</p><h3 aria-label="${e(plan.target)}"><span>${number(s.revenue)}</span> <small>руб. ${when}</small></h3><p class="plan-deck">${isPlan?'От идеи — к первым оплаченным покупкам.':'Рост складывается<br>из конкретных изменений.'}</p><div class="plan-delta">${isPlan?'План нового бизнеса':`+${money(s.delta)} к текущей выручке`}</div><p class="plan-caveat">${isPlan?'План зависит от спроса и вашей мощности.':'Сценарий по вашим данным. Это выручка, не прибыль и не обещание результата.'}</p></header><div class="plan-math"><p class="eyebrow">ЧТО ДОЛЖНО ИЗМЕНИТЬСЯ</p>${!isPlan?`<div class="lever ${number(volumeDelta).length>6?'long-value':''}" style="--value-length:${number(volumeDelta).length+1}"><strong>+${number(volumeDelta)}</strong><span>${e(units(volumeDelta,d.industry).replace(number(volumeDelta)+' ',''))}<small>за тот же период</small></span></div><div class="lever ${number(ticketDelta).length>6?'long-value':''}" style="--value-length:${number(ticketDelta).length+1}"><strong>+${number(ticketDelta)}</strong><span>руб. к чеку<small>в среднем на покупку</small></span></div>`:`<div class="lever ${number(s.purchases).length>6?'long-value':''}" style="--value-length:${number(s.purchases).length+0}"><strong>${number(s.purchases)}</strong><span>покупок<small>по ${money(s.ticket)}</small></span></div>`}<div class="equations">${!isPlan?`<p><span>СЕЙЧАС</span>${e(units(r.purchases,d.industry))} × ${money(r.ticket)}<b>= ${money(r.current)}</b></p>`:''}<p><span>ВЫБРАННЫЙ СЦЕНАРИЙ</span>${e(units(s.purchases,d.industry))} × ${money(s.ticket)}<b>= ${money(s.revenue)}</b></p></div>${s.capped?'<p class="capacity-flag">Цель ограничена указанной мощностью</p>':''}</div></div>
-  <div class="plan-work"><div class="work-heading"><p class="eyebrow">С ЧЕГО НАЧАТЬ ЗАВТРА</p>${s.delta===0||d.capacity===0?`<p>${e(plan.scope)}</p>`:''}</div><div class="goal-steps">${plan.actions.slice(0,2).map((action,i)=>`<article><div class="step-marker">${i+1}</div><div><h4>${e(action.title)}</h4><p>${e(action.action)}</p><details><summary>Как проверить результат</summary><p>${e(action.decision)}</p><p class="action-tool"><strong>${e(action.tool)}.</strong> ${e(action.instruction)}</p><p>${e(action.metric)}</p><p>${e(action.review)}</p></details></div></article>`).join('')}</div><div class="review-line"><strong>Когда оценивать</strong><span>После завершённых покупок, визитов или сделок. Сравните с таким же периодом до изменения.</span></div><details class="economics-check"><summary>Проверить экономику до рекламы</summary><p>${e(plan.economics)}</p></details></div>`;
+  <div class="plan-work"><div class="work-heading"><p class="eyebrow">С ЧЕГО НАЧАТЬ ЗАВТРА</p>${s.delta===0||d.capacity===0?`<p>${e(plan.scope)}</p>`:''}</div><h4>${e(plan.taskLabel)}</h4><ol>${plan.steps.map(step=>`<li>${e(step)}</li>`).join('')}</ol><details class="economics-check"><summary>Пример и критерий для вашей ниши</summary><p>${e(plan.actions[0].action)}</p><p>${e(plan.actions[0].decision)}</p></details><div class="review-line"><strong>Когда оценивать</strong><span>После завершённых покупок, визитов или сделок. Сравните с таким же периодом до изменения.</span></div><details class="economics-check"><summary>Проверить экономику до рекламы</summary><p>${e(plan.economics)}</p></details></div>`;
 }
 export function goalText(report) {
   const plan = goalPlan(report,report.goalIndex);
-  return [goalNames[report.goalIndex ?? 0] + ' цель · ' + plan.target,plan.volume,plan.scope,
+  return [goalNames[report.goalIndex ?? 0] + ' цель · ' + plan.target,plan.volume,plan.scope,plan.taskLabel,...plan.steps,
     ...plan.actions.flatMap(action => [action.title,action.action,action.decision,action.tool + '. ' + action.instruction,action.metric,action.review])].join('\n');
 }
 
