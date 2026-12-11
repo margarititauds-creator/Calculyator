@@ -80,6 +80,15 @@ test('ticket-only, return-only and capacity-limited answers change the advice',(
 });
 
 test('every niche card uses a concrete marketing experiment for each growth point',()=>{
+ const specialised={
+  'beauty.conversion':[/два времени/,/после брони/,/по каждому мастеру/],
+  'children.repeat':[/наблюдение педагога/,/из-за расписания/,/по возрасту и уровню/],
+  'food.repeat':[/будничный обед/,/продуктов и упаковки/,/ближайших офисов/],
+  'detailing.ticket':[/локальную и полную/,/на час бокса/,/подготовку авто к продаже/],
+  'retail.conversion':[/фото с размерами/,/неверного выбора/,/за вычетом возвратов/],
+  'ecommerce.conversion':[/после расчёта доставки/,/выкупленных заказов/,/после доставки/],
+  'health.ticket':[/возможные доплаты/,/клинические показания/,/согласуются изменения/]
+ };
  for(const industry of Object.keys(industries)){
   const playbook=marketingPlaybook[industry],profile=adviceProfiles[industry];
   assert.ok(playbook&&capacityMarketing[industry],industry);
@@ -96,7 +105,9 @@ test('every niche card uses a concrete marketing experiment for each growth poin
    for(let index=0;index<3;index++){
     const first=goalPlan(report,index).actions[0];
     assert.equal(first.key,focus,`${industry} ${focus} ${index}: wrong growth point`);
-    assert.ok(first.action.includes(playbook[focus][1])||first.action.includes(playbook[focus][index+1]),`${industry} ${focus} ${index}: generic advice`);
+    const expected=specialised[`${industry}.${focus}`]?.[index];
+    if(expected) assert.match(first.action,expected);
+    else assert.equal(first.action,playbook[focus][index+1]);
    }
   }
  }
