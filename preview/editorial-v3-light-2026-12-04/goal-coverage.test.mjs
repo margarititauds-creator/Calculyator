@@ -146,6 +146,7 @@ test('new business shows two distinct marketing actions even when conversion is 
  }
 });
 test('all niches receive three actionable steps for the selected task at each goal',()=>{
+ const stepByTaskAndStage=new Map();
  const values={period:'month',dataSource:'records',mode:'detailed',leads:100,firstPurchases:30,repeat:20,ticket:2000,capacity:100,targetFirstPurchases:40,targetRepeat:30,targetTicket:2200};
  for(const industry of Object.keys(industries)){
   for(const key of ['conversion','ticket','repeat','capacity','launch']){
@@ -158,6 +159,13 @@ test('all niches receive three actionable steps for the selected task at each go
     assert.equal(plan.actions[0].key,key);
     assert.equal(plan.steps.length,3);
     assert.deepEqual(plan.steps,implementationSteps(industry,key,index));
+    for(const [position,step] of plan.steps.entries()){
+     const slot=`${key} ${index} ${position}`;
+     if(!stepByTaskAndStage.has(slot))stepByTaskAndStage.set(slot,new Set());
+     const seen=stepByTaskAndStage.get(slot);
+     assert.ok(!seen.has(step),`${industry}: generic step shared across niches in ${slot}`);
+     seen.add(step);
+    }
     if(industry!=='other')assert.notEqual(plan.steps.join(' '),implementationSteps('other',key,index).join(' '));
    }
   }
