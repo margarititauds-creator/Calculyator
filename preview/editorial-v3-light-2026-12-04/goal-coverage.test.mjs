@@ -101,3 +101,16 @@ test('every niche card uses a concrete marketing experiment for each growth poin
   }
  }
 });
+
+test('new business shows two distinct marketing actions even when conversion is selected',()=>{
+ for(const industry of Object.keys(industries)){
+  const report=createReport({industry,mode:'plan',period:'month',dataSource:'estimate',focus:'conversion',plannedPurchases:80,plannedTicket:4000,capacity:100});
+  assert.deepEqual(report.errors,{});
+  for(let index=0;index<3;index++){
+   const [first,second]=goalPlan(report,index).actions;
+   assert.notEqual(first.action,second.action,`${industry} goal ${index}: repeated action`);
+   assert.equal(first.key,'launch');
+   assert.equal(second.key,'ticket');
+  }
+ }
+});
