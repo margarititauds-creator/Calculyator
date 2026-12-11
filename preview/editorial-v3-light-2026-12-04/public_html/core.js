@@ -44,13 +44,13 @@ export function calculateSimple(d){
  if(Object.keys(errors).length)return {errors};
  const targetTicket=greater(d.targetTicket,ticket)?d.targetTicket:ticket;
  const scenarios=factors.map(factor=>{
-  const wanted=d.purchases+(d.targetPurchases-d.purchases)*factor;
+  const wanted=Math.round(d.purchases+(d.targetPurchases-d.purchases)*factor);
   const purchases=Math.min(d.capacity,wanted),newTicket=ticket+(targetTicket-ticket)*factor;
   const parts=[(purchases-d.purchases)*ticket,0,purchases*(newTicket-ticket)],delta=parts.reduce((a,b)=>a+b,0);
   return {factor,purchases,ticket:newTicket,revenue:d.revenue+delta,delta,parts,capped:greater(wanted,d.capacity)};
  });return result('simple',d.revenue,d.purchases,ticket,scenarios);
 }
-function projectDetailed(d,first,targetFirst){
+function projectDetailed(d,first,targetFirst,wholeCounts=false){
  // Values differing only by floating-point noise describe an unchanged goal.
  targetFirst=greater(targetFirst,first)?targetFirst:first;
  const targetRepeat=greater(d.targetRepeat,d.repeat)?d.targetRepeat:d.repeat;
@@ -60,7 +60,8 @@ function projectDetailed(d,first,targetFirst){
  const current=purchases*d.ticket;
  if(tooLarge(d,current))return {errors:{targetTicket:'Суммы слишком велики для точного расчёта.'}};
  const scenarios=factors.map(factor=>{
-  const projectedFirst=first+(targetFirst-first)*factor,repeat=d.repeat+(targetRepeat-d.repeat)*factor,ticket=d.ticket+(targetTicket-d.ticket)*factor;
+  const firstGoal=first+(targetFirst-first)*factor,repeatGoal=d.repeat+(targetRepeat-d.repeat)*factor;
+  const projectedFirst=wholeCounts?Math.round(firstGoal):firstGoal,repeat=wholeCounts?Math.round(repeatGoal):repeatGoal,ticket=d.ticket+(targetTicket-d.ticket)*factor;
   const afterFirst=Math.min(d.capacity,Math.max(purchases,safeCount(projectedFirst+d.repeat)));
   const wanted=safeCount(projectedFirst+repeat),total=Math.min(d.capacity,Math.max(afterFirst,wanted));
   const parts=[Math.max(0,afterFirst-purchases)*d.ticket,Math.max(0,total-afterFirst)*d.ticket,total*(ticket-d.ticket)],delta=parts.reduce((a,b)=>a+b,0);
@@ -74,13 +75,13 @@ export function calculateFromCounts(d){
  if(d.targetFirstPurchases>d.leads)errors.targetFirstPurchases='Поток обращений здесь неизменен. Цель не может превышать число обращений.';
  for(const [a,b] of [['firstPurchases','targetFirstPurchases'],['repeat','targetRepeat'],['ticket','targetTicket']])if(greater(d[a],d[b]))errors[b]='Цель роста должна быть не ниже текущего значения.';
  if(Object.keys(errors).length)return {errors};
- return projectDetailed(d,d.firstPurchases,d.targetFirstPurchases);
+ return projectDetailed(d,d.firstPurchases,d.targetFirstPurchases,true);
 }
 export function calculatePlan(d){
  const errors={...contextErrors(d),...validateNumbers(d,modeFields.plan.current)};
  if(Object.keys(errors).length)return {errors};
  if(tooLarge(d,0))return {errors:{plannedTicket:'Суммы слишком велики для точного расчёта.'}};
- const scenarios=factors.map(factor=>{const wanted=d.plannedPurchases*factor,purchases=Math.min(d.capacity,wanted);return {factor,purchases,ticket:d.plannedTicket,revenue:purchases*d.plannedTicket,delta:null,parts:[],capped:greater(wanted,d.capacity)};});
+ const scenarios=factors.map(factor=>{const wanted=Math.round(d.plannedPurchases*factor),purchases=Math.min(d.capacity,wanted);return {factor,purchases,ticket:d.plannedTicket,revenue:purchases*d.plannedTicket,delta:null,parts:[],capped:greater(wanted,d.capacity)};});
  return result('plan',null,null,d.plannedTicket,scenarios);
 }
 export function calculateModel(d){if(d.mode==='simple')return calculateSimple(d);if(d.mode==='detailed')return calculateFromCounts(d);if(d.mode==='plan')return calculatePlan(d);return {errors:{mode:'Выберите подходящий способ расчёта.'}};}
