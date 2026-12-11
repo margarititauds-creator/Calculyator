@@ -113,6 +113,25 @@ test('every niche card uses a concrete marketing experiment for each growth poin
  }
 });
 
+test('all 120 niche and growth combinations provide their own decision criterion',()=>{
+ const decisions=new Set();
+ for(const industry of Object.keys(industries)){
+  for(const key of ['conversion','repeat','ticket','capacity','launch']){
+   const values=key==='launch'
+    ? {mode:'plan',plannedPurchases:80,plannedTicket:4000,capacity:100}
+    : {mode:'detailed',leads:100,firstPurchases:30,repeat:20,ticket:2000,capacity:100,targetFirstPurchases:40,targetRepeat:30,targetTicket:2200};
+   const report=createReport({industry,period:'month',dataSource:'estimate',focus:key,...values});
+   assert.deepEqual(report.errors,{});
+   const first=goalPlan(report,0).actions[0];
+   assert.equal(first.key,key);
+   assert.ok(first.decision?.length>20,`${industry} ${key}: missing criterion`);
+   assert.ok(!decisions.has(first.decision),`${industry} ${key}: repeated criterion`);
+   decisions.add(first.decision);
+  }
+ }
+ assert.equal(decisions.size,120);
+});
+
 test('new business shows two distinct marketing actions even when conversion is selected',()=>{
  for(const industry of Object.keys(industries)){
   const report=createReport({industry,mode:'plan',period:'month',dataSource:'estimate',focus:'conversion',plannedPurchases:80,plannedTicket:4000,capacity:100});
