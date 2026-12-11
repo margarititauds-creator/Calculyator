@@ -94,6 +94,7 @@ test('all niches, modes and monetary goals select their own plan and consultatio
    const plan=goalPlan(report,index),slot=ui.$('goal-plan').textContent;
    assert.match(slot,new RegExp(industries[industry].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
    assert.ok(slot.replace(/\s/g,' ').includes(plan.target.replace(/\s/g,' '))&&slot.includes(plan.volume)&&slot.includes(plan.actions[0].action));
+   assert.deepEqual([...ui.$('goal-plan').querySelectorAll('.plan-work ol li')].map(step=>step.textContent),plan.steps);
    assert.ok(plan.actions.every(a=>a.action&&a.metric&&a.review&&a.instruction));
    assert.equal(ui.$('results').querySelectorAll('[aria-pressed=true]').length,1);
    assert.ok(new URL(ui.$('consultation-link').href).searchParams.get('text').includes(plan.target));
