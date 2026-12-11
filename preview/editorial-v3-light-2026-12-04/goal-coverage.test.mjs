@@ -4,6 +4,8 @@ import {createReport} from './public_html/report.js';
 import {goalPlan} from './public_html/goal-plan.js';
 import {industries} from './public_html/niches.js';
 import {money} from './public_html/utils.js';
+import {marketingPlaybook,capacityMarketing} from './public_html/marketing-playbook.js';
+import {adviceProfiles} from './public_html/advice-catalog.js';
 
 test('every selected scenario explains all positive growth contributions, including the first goal',()=>{
  const cases=[
@@ -65,4 +67,27 @@ test('ticket-only, return-only and capacity-limited answers change the advice',(
  for(let i=0;i<3;i++)assert.equal(goalPlan(returns,i).actions[0].key,'repeat');
  const capped=createReport({industry:'beauty',mode:'simple',period:'month',dataSource:'records',focus:'auto',purchases:200,revenue:400000,capacity:210,targetPurchases:240,targetTicket:2100});
  for(let i=0;i<3;i++)if(capped.result.scenarios[i].capped)assert.equal(goalPlan(capped,i).actions[0].key,'capacity');
+});
+
+test('every niche card uses a concrete marketing experiment for each growth point',()=>{
+ for(const industry of Object.keys(industries)){
+  const playbook=marketingPlaybook[industry],profile=adviceProfiles[industry];
+  assert.ok(playbook&&capacityMarketing[industry],industry);
+  for(const key of ['conversion','repeat','ticket']){
+   assert.equal(playbook[key].length,4,`${industry} ${key}: three stages`);
+   assert.equal(profile[key].action,playbook[key][1],`${industry} ${key}: stale catalog action`);
+   assert.ok(new Set(playbook[key].slice(1)).size===3,`${industry} ${key}: stages repeat`);
+  }
+  assert.equal(profile.capacity.action,capacityMarketing[industry][1]);
+  assert.ok(profile.launch.action.includes(playbook.conversion[1]));
+  for(const focus of ['conversion','repeat','ticket']){
+   const report=createReport({industry,mode:'detailed',period:'month',dataSource:'records',focus,leads:1000,firstPurchases:200,repeat:100,ticket:2000,capacity:500,targetFirstPurchases:260,targetRepeat:130,targetTicket:2100});
+   assert.deepEqual(report.errors,{});
+   for(let index=0;index<3;index++){
+    const first=goalPlan(report,index).actions[0];
+    assert.equal(first.key,focus,`${industry} ${focus} ${index}: wrong growth point`);
+    assert.ok(first.action.includes(playbook[focus][1])||first.action.includes(playbook[focus][index+1]),`${industry} ${focus} ${index}: generic advice`);
+   }
+  }
+ }
 });
