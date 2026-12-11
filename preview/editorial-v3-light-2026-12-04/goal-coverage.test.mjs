@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createReport} from './public_html/report.js';
 import {goalPlan} from './public_html/goal-plan.js';
+import {implementationSteps} from './public_html/marketing-implementation.js';
 import {industries} from './public_html/niches.js';
 import {money} from './public_html/utils.js';
 import {marketingPlaybook,capacityMarketing} from './public_html/marketing-playbook.js';
@@ -141,6 +142,23 @@ test('new business shows two distinct marketing actions even when conversion is 
    assert.notEqual(first.action,second.action,`${industry} goal ${index}: repeated action`);
    assert.equal(first.key,'launch');
    assert.equal(second.key,'ticket');
+  }
+ }
+});
+test('all niches receive three actionable steps for the selected task at each goal',()=>{
+ const values={period:'month',dataSource:'records',mode:'detailed',leads:100,firstPurchases:30,repeat:20,ticket:2000,capacity:100,targetFirstPurchases:40,targetRepeat:30,targetTicket:2200};
+ for(const industry of Object.keys(industries)){
+  for(const key of ['conversion','ticket','repeat','capacity','launch']){
+   const d=key==='launch'?{...values,mode:'plan',plannedPurchases:80,plannedTicket:4000}:{...values,focus:key};
+   const report=createReport({...d,industry});
+   const plans=[0,1,2].map(i=>goalPlan(report,i));
+   assert.equal(new Set(plans.map(p=>p.steps.join(' '))).size,3);
+   for(const [index,plan] of plans.entries()){
+    assert.equal(plan.actions[0].key,key);
+    assert.equal(plan.steps.length,3);
+    assert.deepEqual(plan.steps,implementationSteps(industry,key,index));
+    if(industry!=='other')assert.notEqual(plan.steps.join(' '),implementationSteps('other',key,index).join(' '));
+   }
   }
  }
 });
