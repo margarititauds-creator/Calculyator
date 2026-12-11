@@ -44,6 +44,89 @@ const costDrivers = {
   tourism:'подрядчиков, транспорт, сезонность и возможные отмены',
   other:'прямые расходы на выполнение заказа, комиссии и возвраты'
 };
+// Each stage can be started on its own. The larger goal calls for a different action.
+const strongerActions = {
+  beauty: {
+    conversion: [
+      'Возьмите одну услугу с пустыми окнами. В ответ на запрос дайте цену, длительность и два времени для записи. За неделю посчитайте, сколько запросов дошло до оплаты.',
+      'Разберите, где срывается запись: до выбора времени или после брони. На одной услуге проверьте только одно изменение для самого частого случая.',
+      'Разделите обращения по услугам и мастерам. Настройте запись так, чтобы клиент сразу видел ближайшее подходящее окно. Сравните оплаченные визиты и отмены по каждому мастеру.'
+    ]
+  },
+  children: {
+    repeat: [
+      'За неделю до конца абонемента отправьте семье короткое наблюдение педагога и дату следующего подходящего занятия. Отметьте оплаченные продления и причины отказов.',
+      'Разберите родителей, которые хотели продолжать, но ушли из-за расписания. Предложите подходящую группу и сравните продления с обычным напоминанием.',
+      'Когда открываете набор, сначала предложите семьям переход в группы по возрасту и уровню. Сверяйте оплаченные продления и реальное число свободных мест.'
+    ]
+  },
+  food: {
+    repeat: [
+      'Выберите гостей, которые брали будничный обед и согласились на связь. Пригласите их на конкретное блюдо в спокойный день. Посчитайте оплаченные визиты по этому предложению.',
+      'Сравните две похожие группы гостей. Одной предложите новый обед, второй оставьте обычное меню. Сравните возвращения и остаток с заказа после продуктов и упаковки.',
+      'Запустите предзаказ на будничные обеды для ближайших офисов. Оставьте только интервалы, где дополнительные заказы окупаются и кухня выдаёт их вовремя.'
+    ]
+  },
+  detailing: {
+    ticket: [
+      'На осмотре покажите два варианта для одной задачи, например локальную и полную химчистку. Дайте цену и конкретную разницу в результате. Запишите, что выбрали и почему.',
+      'Сравните деньги после материалов на час бокса для базовой и расширенной работы. Если дорогой вариант даёт меньше на час, измените состав пакета перед продвижением.',
+      'Соберите отдельное предложение под частую задачу, например подготовку авто к продаже. Укажите состав, срок и итоговую цену. Оцените оплаченные заказы и остаток на час бокса.'
+    ]
+  },
+  retail: {
+    conversion: [
+      'Возьмите товар, про который чаще всего уточняют размер или наличие. Добавьте фото с размерами и наличие в карточку. Сверьте число вопросов и оплаченных покупок.',
+      'Сравните два похожих товара. На одном покажите, как выбрать размер или модель. Проверьте долю покупок и возвратов, особенно по причине неверного выбора.',
+      'По причинам возвратов сделайте подсказки для самых ходовых товаров и перенесите их в карточки и ответы продавцов. Отследите продажи за вычетом возвратов.'
+    ]
+  },
+  ecommerce: {
+    conversion: [
+      'Возьмите товар с трафиком и слабой оплатой. Посмотрите, где чаще уходят: на карточке, в корзине или после расчёта доставки. Проверьте одно изменение в этом месте.',
+      'Сравните долю выкупленных заказов до и после изменения по одному источнику трафика. Держите цену и условия доставки одинаковыми, считайте возвраты отдельно.',
+      'Распределите усилия между товарами по остатку с выкупленного заказа после доставки, возвратов и комиссии. Расширяйте только изменения, которые дают больше денег после этих затрат.'
+    ]
+  },
+  consulting: {
+    capacity: [
+      'Посчитайте часы на встречу, подготовку и переписку для трёх последних проектов. Для следующего запроса предложите платную диагностику с чётким результатом и границей работ.',
+      'Сравните два источника запросов по оплаченным диагностикам и времени на продажи. Оставьте тот, где чаще приходят клиенты с подходящей задачей и бюджетом.',
+      'Сделайте короткую форму входа с задачей, сроком и бюджетом. Предложите отдельную дату диагностики и дату внедрения. Сверяйте оплаченные проекты и остаток на час своей работы.'
+    ]
+  },
+  hospitality: {
+    capacity: [
+      'Откройте календарь по категориям номеров. Выберите свободные будни и покажите полную цену на эти даты. Считайте оплаченные ночи и отмены.',
+      'Сравните короткий и длинный заезд на похожих свободных датах. Посчитайте выручку после комиссии и уборки на занятую ночь. Сверьте, сколько ночей открыто для продажи.',
+      'Сделайте отдельные предложения на будни и выходные. Сверяйте деньги после комиссии и уборки на доступную ночь. На заполненных датах убирайте предложение из продвижения.'
+    ]
+  },
+  health: {
+    capacity: [
+      'Проверьте, где запись задерживается: по специалисту, аппарату или кабинету. Показывайте пациенту только реальные сроки по подходящему направлению.',
+      'На одном направлении проверьте предложение подходящего времени из списка отмен с согласия пациентов. Сравните число состоявшихся приёмов и ожидание записи.',
+      'Сверяйте загрузку по направлениям и срок ожидания. Обновляйте карточки только там, где есть доступная помощь. Причину назначения и объём помощи определяет специалист.'
+    ],
+    ticket: [
+      'Проверьте, по каким позициям пациенты чаще всего задают вопросы о цене. Для одной услуги объясните состав и возможные доплаты до записи. Сверьте вопросы и отмены.',
+      'Измерьте, по каким услугам прозрачная смета уменьшает отмены и споры. Сохраняйте клинические показания и учитывайте время специалиста и расходные материалы.',
+      'Обновите описание услуг по данным о сметах и затратах. Покажите, что входит в цену и как согласуются изменения. Сверяйте состоявшиеся приёмы и остаток после прямых затрат.'
+    ]
+  },
+  fitness: {
+    launch: [
+      'Выберите одну группу и назначьте дату пробного занятия с полной ценой. Соберите оплаченные записи и посчитайте, кто пришёл. По просмотрам спрос не оценивайте.',
+      'Поставьте два пробных занятия в разное время с одинаковой ценой. Сравните оплаченные записи, явку и покупки абонемента. Закрепите время, на которое действительно ходят.',
+      'Наберите первую группу на оплаченный цикл занятий. До добавления группы проверьте посещаемость, продления и остаток после оплаты тренера и аренды.'
+    ],
+    ticket: [
+      'Для первой группы выпишите цену абонемента, число занятий и правила переноса. Спросите у пришедших на пробное, какой график они готовы оплатить.',
+      'Проверьте два абонемента для одного формата занятий. Сравните фактические оплаты и стоимость свободных мест, которые теряются при переносах.',
+      'Сверьте остаток после тренера и аренды на одно место в группе. Оставьте форматы, на которые люди покупают и продлевают абонемент.'
+    ]
+  }
+};
 export function goalPlan(report, index = 0) {
   const {data, result} = report;
   const scenario = result.scenarios[index];
@@ -52,17 +135,22 @@ export function goalPlan(report, index = 0) {
     .filter(item => item.value > 0).sort((a,b) => b.value - a.value).map(item => item.key);
   const keys = [];
   if (scenario.capped || data.capacity === 0) keys.push('capacity');
-  if (data.mode === 'plan' || !result.purchases) keys.push('launch');
-  if (Object.hasOwn(tools,data.focus) && data.focus !== 'launch' && !(data.mode === 'plan' && data.focus === 'conversion')) keys.push(data.focus);
-  keys.push(...ranked);
-  if (data.mode === 'plan' && keys.length === 1) keys.push('ticket');
+  const launching = data.mode === 'plan' || !result.purchases;
+  if (launching) keys.push('launch');
+  if (Object.hasOwn(tools,data.focus) && data.focus !== 'launch' && !(launching && data.focus === 'conversion')) keys.push(data.focus);
+  keys.push(...ranked.filter(key => !launching || key !== 'conversion'));
+  if (launching && keys.length === 1) keys.push('ticket');
   if (!keys.length) keys.push(data.capacity === result.purchases ? 'capacity' : 'conversion');
   const playbook=marketingPlaybook[data.industry]||marketingPlaybook.other;
-  const stageAction=entry=>index===2
-    ? `${entry[1]} Если проверка покажет оплаченный спрос, ${entry[3][0].toLowerCase()+entry[3].slice(1)}`
-    :entry[index+1];
+  const stageAction=entry=>entry[index+1];
   const actions = [...new Set(keys)].map(key => {
     const base={key,title:tools[key][0],tool:tools[key][1],instruction:tools[key][2],...profile[key]};
+    const startupTicket = data.industry === 'fitness' && key === 'ticket';
+    const strongerAction = !startupTicket || launching ? strongerActions[data.industry]?.[key]?.[index] : undefined;
+    if(strongerAction) {
+      const title=playbook[key]?.[0] ?? (key==='capacity' ? capacityMarketing[data.industry][0] : 'Проверить спрос на первые занятия');
+      return {...base,title,action:strongerAction};
+    }
     if(playbook[key]) return {...base,title:playbook[key][0],action:stageAction(playbook[key])};
     if(key==='capacity') {
       const [title,action]=capacityMarketing[data.industry]||capacityMarketing.other;
@@ -112,7 +200,7 @@ export function goalMarkup(report) {
   const when={month:'в месяц',quarter:'за квартал',year:'за год'}[d.period];
   const volumeDelta=s.purchases-r.purchases,ticketDelta=s.ticket-r.ticket;
   return `<div class="plan-spread"><header class="goal-heading ${number(s.revenue).length>8?'long-amount':''}" style="--amount-length:${number(s.revenue).length}"><p class="eyebrow">ВАШ ПЛАН · ${e(industries[d.industry])}</p><h3 aria-label="${e(plan.target)}"><span>${number(s.revenue)}</span> <small>руб. ${when}</small></h3><p class="plan-deck">${isPlan?'От идеи — к первым оплаченным покупкам.':'Рост складывается<br>из конкретных изменений.'}</p><div class="plan-delta">${isPlan?'План нового бизнеса':`+${money(s.delta)} к текущей выручке`}</div><p class="plan-caveat">${isPlan?'План зависит от спроса и вашей мощности.':'Сценарий по вашим данным. Это выручка, не прибыль и не обещание результата.'}</p></header><div class="plan-math"><p class="eyebrow">ЧТО ДОЛЖНО ИЗМЕНИТЬСЯ</p>${!isPlan?`<div class="lever ${number(volumeDelta).length>6?'long-value':''}" style="--value-length:${number(volumeDelta).length+1}"><strong>+${number(volumeDelta)}</strong><span>${e(units(volumeDelta,d.industry).replace(number(volumeDelta)+' ',''))}<small>за тот же период</small></span></div><div class="lever ${number(ticketDelta).length>6?'long-value':''}" style="--value-length:${number(ticketDelta).length+1}"><strong>+${number(ticketDelta)}</strong><span>руб. к чеку<small>в среднем на покупку</small></span></div>`:`<div class="lever ${number(s.purchases).length>6?'long-value':''}" style="--value-length:${number(s.purchases).length+0}"><strong>${number(s.purchases)}</strong><span>покупок<small>по ${money(s.ticket)}</small></span></div>`}<div class="equations">${!isPlan?`<p><span>СЕЙЧАС</span>${e(units(r.purchases,d.industry))} × ${money(r.ticket)}<b>= ${money(r.current)}</b></p>`:''}<p><span>ВЫБРАННЫЙ СЦЕНАРИЙ</span>${e(units(s.purchases,d.industry))} × ${money(s.ticket)}<b>= ${money(s.revenue)}</b></p></div>${s.capped?'<p class="capacity-flag">Цель ограничена указанной мощностью</p>':''}</div></div>
-  <div class="plan-work"><div class="work-heading"><p class="eyebrow">С ЧЕГО НАЧАТЬ ЗАВТРА</p>${s.delta===0||d.capacity===0?`<p>${e(plan.scope)}</p>`:''}</div><div class="goal-steps">${plan.actions.slice(0,2).map((action,i)=>`<article><div class="step-marker">${i+1}</div><div><h4>${e(action.title)}</h4><p>${e(action.action)}</p><details><summary>Как проверить результат</summary><p class="action-tool"><strong>${e(action.tool)}.</strong> ${e(action.instruction)}</p><p>${e(action.metric)}</p><p>${e(action.review)}</p></details></div></article>`).join('')}</div><div class="review-line"><strong>Через 7 дней</strong><span>Сверьте первые результаты. Итог — после цикла покупки.</span></div><details class="economics-check"><summary>Проверить экономику до рекламы</summary><p>${e(plan.economics)}</p></details></div>`;
+  <div class="plan-work"><div class="work-heading"><p class="eyebrow">С ЧЕГО НАЧАТЬ ЗАВТРА</p>${s.delta===0||d.capacity===0?`<p>${e(plan.scope)}</p>`:''}</div><div class="goal-steps">${plan.actions.slice(0,2).map((action,i)=>`<article><div class="step-marker">${i+1}</div><div><h4>${e(action.title)}</h4><p>${e(action.action)}</p><details><summary>Как проверить результат</summary><p class="action-tool"><strong>${e(action.tool)}.</strong> ${e(action.instruction)}</p><p>${e(action.metric)}</p><p>${e(action.review)}</p></details></div></article>`).join('')}</div><div class="review-line"><strong>Когда оценивать</strong><span>После завершённых покупок, визитов или сделок. Сравните с таким же периодом до изменения.</span></div><details class="economics-check"><summary>Проверить экономику до рекламы</summary><p>${e(plan.economics)}</p></details></div>`;
 }
 export function goalText(report) {
   const plan = goalPlan(report,report.goalIndex);
