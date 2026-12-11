@@ -24,7 +24,7 @@ test('every selected scenario explains all positive growth contributions, includ
  }
 });
 
-test('all 23 niches have different, usable actions at each of three goals',()=>{
+test('all niches have different, usable actions at each of three goals',()=>{
  const firstSteps=new Set();let checked=0;
  const examples={
   simple:{purchases:200,revenue:400000,capacity:260,targetPurchases:220,targetTicket:2100},
@@ -54,6 +54,16 @@ test('all 23 niches have different, usable actions at each of three goals',()=>{
   }
  }
  assert.equal(checked,Object.keys(industries).length*9);
+});
+
+test('detailing and vehicle repair do not share a mixed marketing instruction',()=>{
+ const values={mode:'simple',period:'month',dataSource:'records',focus:'conversion',purchases:200,revenue:400000,capacity:260,targetPurchases:220,targetTicket:2100};
+ const detailing=goalPlan(createReport({...values,industry:'detailing'}),0).actions[0];
+ const auto=goalPlan(createReport({...values,industry:'auto'}),0).actions[0];
+ assert.match(detailing.action,/до \/ после/);
+ assert.doesNotMatch(detailing.action,/ремонт|смет/);
+ assert.match(auto.action,/диагностик/);
+ assert.doesNotMatch(auto.action,/детейлинг|покрыти/);
 });
 
 test('ticket-only, return-only and capacity-limited answers change the advice',()=>{
