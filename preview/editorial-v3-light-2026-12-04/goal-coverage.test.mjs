@@ -3,10 +3,32 @@ import assert from 'node:assert/strict';
 import {createReport} from './public_html/report.js';
 import {goalPlan} from './public_html/goal-plan.js';
 import {implementationSteps} from './public_html/marketing-implementation.js';
+import {marketingCampaigns} from './public_html/marketing-campaigns.js';
 import {industries} from './public_html/niches.js';
 import {money} from './public_html/utils.js';
 import {marketingPlaybook,capacityMarketing} from './public_html/marketing-playbook.js';
 import {adviceProfiles} from './public_html/advice-catalog.js';
+
+test('144 acquisition and ticket experiments have distinct niche-specific actions',()=>{
+ const ids=Object.keys(industries),seen=new Set();
+ assert.deepEqual(Object.keys(marketingCampaigns).sort(),ids.sort());
+ for(const industry of ids)for(const task of ['conversion','ticket']){
+  const stages=marketingCampaigns[industry][task];
+  assert.equal(stages.length,3,`${industry}.${task}: three scales`);
+  for(let stage=0;stage<3;stage++){
+   const pair=stages[stage];
+   assert.equal(pair.length,2,`${industry}.${task}.${stage}: offer and route`);
+   assert.ok(pair.every(text=>text.length>=60&&text.length<=170),`${industry}.${task}.${stage}: readable mobile copy`);
+   const key=pair.join('|');
+   assert.ok(!seen.has(key),`${industry}.${task}.${stage}: duplicated tactic`);
+   seen.add(key);
+   const steps=implementationSteps(industry,task,stage);
+   assert.deepEqual(steps.slice(0,2),pair);
+   assert.ok(steps[2].length>70,`${industry}.${task}.${stage}: paid outcome criterion`);
+  }
+ }
+ assert.equal(seen.size,144);
+});
 
 test('every selected scenario explains all positive growth contributions, including the first goal',()=>{
  const cases=[
