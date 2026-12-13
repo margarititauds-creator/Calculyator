@@ -76,6 +76,7 @@ h1 em,.consultation-copy h2 em{font-style:normal}
 .plan-work ol{margin:14px 0 12px;padding-left:28px}.plan-work ol li{padding-left:4px;margin:0 0 10px;line-height:1.45}
 .plan-success{margin:0 0 12px;font-size:15px;line-height:1.4}
 .plan-cta-inline{display:inline-flex;margin:0 0 14px;background:#b94720;color:#fff;text-align:center}
+.zero-lever{display:none!important}
 @media(max-width:600px){
  #goal-plan .goal-heading{padding:18px 20px;min-height:0}
  #goal-plan .goal-heading .eyebrow{margin:0;font-size:12px;line-height:1.4}
@@ -84,6 +85,7 @@ h1 em,.consultation-copy h2 em{font-style:normal}
  #goal-plan .goal-heading h3 small{font-size:17px;margin-top:3px}
  #goal-plan .plan-delta{padding:0;background:transparent;font-size:14px;line-height:1.4}
  #goal-plan .plan-math{padding:12px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;min-height:0}
+ #goal-plan .plan-math:has(.zero-lever){grid-template-columns:1fr}
  #goal-plan .plan-math>.eyebrow,#goal-plan .equations{display:none}
  #goal-plan .lever{display:block;padding:0;border:0;margin:0;min-width:0}
  #goal-plan .lever strong{display:block;font-size:34px;line-height:1.1;min-width:0;margin:0}

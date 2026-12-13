@@ -95,7 +95,7 @@ test('all niches, modes and monetary goals select their own plan and consultatio
    assert.match(slot,new RegExp(industries[industry].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
    assert.ok(slot.replace(/\s/g,' ').includes(plan.target.replace(/\s/g,' '))&&slot.includes(plan.volume)&&slot.includes(plan.actions[0].action));
    assert.deepEqual([...ui.$('goal-plan').querySelectorAll('.plan-work ol li')].map(step=>step.textContent),plan.steps.slice(0,2));
-   assert.ok(ui.$('goal-plan').querySelector('.plan-success').textContent.includes(plan.steps[2].split('.')[0]));
+   assert.ok(ui.$('goal-plan').querySelector('.plan-success').textContent.includes(plan.steps[2].split('.')[0].replace(/^Критерий:\s*/,'')));
    assert.equal(new URL(ui.$('goal-plan').querySelector('.plan-cta-inline').getAttribute('href')).searchParams.get('text'),new URL(plan.link).searchParams.get('text'));
    assert.ok(plan.actions.every(a=>a.action&&a.metric&&a.review&&a.instruction));
    assert.equal(ui.$('results').querySelectorAll('[aria-pressed=true]').length,1);
